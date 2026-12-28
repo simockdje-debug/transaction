@@ -53,6 +53,18 @@
     Attijari: "Attijariwafa Bank",
   };
 
+  // Témoins vérifiés — sans photo (choix de confidentialité), contact direct WhatsApp
+  const WITNESSES = [
+    { name: "Ibrahim", phoneDisplay: "+223 65 39 85 25", waDigits: "22365398525", countryCode: "ml", countryName: "Mali", initials: "I", tone: "wa-av-gold" },
+    { name: "Yvane", phoneDisplay: "+212 771-609574", waDigits: "212771609574", countryCode: "ma", countryName: "Maroc", initials: "Y", tone: "wa-av-emerald" },
+    { name: "Houzey", phoneDisplay: "+225 40 61 12 35", waDigits: "22540611235", countryCode: "ci", countryName: "Côte d'Ivoire", initials: "H", tone: "wa-av-blue" },
+    { name: "Gphanuel", phoneDisplay: "+225 03 00 07 48", waDigits: "22503000748", countryCode: "ci", countryName: "Côte d'Ivoire", initials: "G", tone: "wa-av-amber" },
+    { name: "Marie", phoneDisplay: "+225 0500286776", waDigits: "2250500286776", countryCode: "ci", countryName: "Côte d'Ivoire", initials: "M", tone: "wa-av-gold" },
+    { name: "Junior", phoneDisplay: "+225 95 48 59 53", waDigits: "22595485953", countryCode: "ci", countryName: "Côte d'Ivoire", initials: "J", tone: "wa-av-emerald" },
+    { name: "Jean-Philipe", phoneDisplay: "+212 782-512960", waDigits: "212782512960", countryCode: "ma", countryName: "Maroc", initials: "JP", tone: "wa-av-blue" },
+    { name: "Diabakate S", phoneDisplay: "+212 625-739261", waDigits: "212625739261", countryCode: "ma", countryName: "Maroc", initials: "DS", tone: "wa-av-amber" },
+  ];
+
   const state = {
     selectedCfaCountry: "ci",
     direction: "cfa_to_mad", // "cfa_to_mad" | "mad_to_cfa"
@@ -108,9 +120,13 @@
     navItems: document.querySelectorAll(".nav-item, .dnav-item"),
     views: {
       envoyer: document.getElementById("view-envoyer"),
+      temoins: document.getElementById("view-temoins"),
       envois: document.getElementById("view-envois"),
       aide: document.getElementById("view-aide"),
     },
+
+    witnessGrid: document.getElementById("witnessGrid"),
+    openWitnessesBtn: document.getElementById("openWitnessesBtn"),
 
     historyList: document.getElementById("historyList"),
     historyBadge: document.getElementById("historyBadge"),
@@ -118,7 +134,7 @@
     clearHistoryBtn: document.getElementById("clearHistoryBtn"),
     helpCountryChips: document.getElementById("helpCountryChips"),
 
-    snowLayer: document.getElementById("snowLayer"),
+    confettiLayer: document.getElementById("confettiLayer"),
     infoSlotLeft: document.getElementById("infoSlotLeft"),
     infoSlotMobile: document.getElementById("infoSlotMobile"),
 
@@ -580,6 +596,9 @@
       e.preventDefault();
       switchTab("envoyer");
     });
+    if (el.openWitnessesBtn) {
+      el.openWitnessesBtn.addEventListener("click", () => switchTab("temoins"));
+    }
 
     // Country selectors
     el.fromCountryBtn.addEventListener("click", () => {
@@ -765,41 +784,91 @@
     });
   }
 
-  // ---------- Falling Snow & Responsive Info Placement ----------
-  function initSnow() {
-    if (!el.snowLayer) return;
+  // ---------- Witnesses (no photos, WhatsApp only) ----------
+  function renderWitnesses() {
+    if (!el.witnessGrid) return;
+    el.witnessGrid.innerHTML = WITNESSES.map((w) => {
+      const msg = `Bonjour ${w.name}, ça va ?? Tu as déjà fait un retrait chez Enock ?? C'était comment ??`;
+      const waUrl = `https://wa.me/${w.waDigits}?text=${encodeURIComponent(msg)}`;
+      return `
+        <article class="witness-card">
+          <div class="witness-head">
+            <div class="witness-avatar ${w.tone}" aria-hidden="true">${escapeHtml(w.initials)}</div>
+            <div class="witness-info">
+              <div class="witness-name-row">
+                <strong class="witness-name">${escapeHtml(w.name)}</strong>
+                <span class="witness-tag">Témoin</span>
+              </div>
+              <div class="witness-phone-row">
+                ${FLAGS[w.countryCode] || ""}
+                <span class="witness-phone">${escapeHtml(w.phoneDisplay)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="witness-actions">
+            <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer" class="witness-wa-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+                <path d="M12.004 2C6.486 2 2 6.486 2 12.004c0 1.768.462 3.493 1.341 5.016L2 22l5.121-1.318A9.946 9.946 0 0 0 12.004 22c5.518 0 10.004-4.486 10.004-9.996C22.008 6.486 17.522 2 12.004 2zm0 18.235c-1.572 0-3.112-.422-4.455-1.22l-.319-.189-3.039.782.811-2.961-.208-.331a8.212 8.212 0 0 1-1.262-4.312c0-4.55 3.702-8.252 8.252-8.252 4.55 0 8.252 3.702 8.252 8.252 0 4.545-3.702 8.231-8.032 8.231z"/>
+              </svg>
+              <span>WhatsApp</span>
+            </a>
+            <button type="button" class="witness-copy-btn" data-copy="${escapeAttr("+" + w.waDigits)}" data-name="${escapeAttr(w.name)}">
+              Copier
+            </button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    el.witnessGrid.querySelectorAll(".witness-copy-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        copyText(btn.dataset.copy, `Numéro de ${btn.dataset.name} copié`);
+      });
+    });
+  }
+
+  // ---------- New Year 2027 Golden Confetti & Responsive Info Placement ----------
+  function initConfetti() {
+    if (!el.confettiLayer) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#FCE39F", "#F5C963", "#FFF6D6", "#3CD08C", "#FFFFFF"];
     const count = window.innerWidth >= 960 ? 28 : 16;
     const frag = document.createDocumentFragment();
     for (let i = 0; i < count; i++) {
-      const flake = document.createElement("span");
-      flake.className = "snowflake";
-      const size = (Math.random() * 4 + 2.5).toFixed(1);
+      const piece = document.createElement("span");
+      const isRound = i % 3 === 0;
+      piece.className = isRound ? "confetti-piece round" : "confetti-piece";
+      const w = isRound ? (Math.random() * 4 + 3).toFixed(1) : (Math.random() * 4 + 3.5).toFixed(1);
+      const h = isRound ? w : (Math.random() * 6 + 6).toFixed(1);
       const left = (Math.random() * 100).toFixed(2);
       const duration = (Math.random() * 8 + 7).toFixed(2);
       const delay = (Math.random() * -14).toFixed(2);
-      const drift = (Math.random() * 34 - 17).toFixed(1);
-      const opacity = (Math.random() * 0.55 + 0.3).toFixed(2);
-      flake.style.width = `${size}px`;
-      flake.style.height = `${size}px`;
-      flake.style.left = `${left}%`;
-      flake.style.opacity = opacity;
-      flake.style.animationDuration = `${duration}s`;
-      flake.style.animationDelay = `${delay}s`;
-      flake.style.setProperty("--drift", `${drift}px`);
-      frag.appendChild(flake);
+      const drift = (Math.random() * 38 - 19).toFixed(1);
+      const opacity = (Math.random() * 0.45 + 0.25).toFixed(2);
+      piece.style.width = `${w}px`;
+      piece.style.height = `${h}px`;
+      piece.style.left = `${left}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.opacity = opacity;
+      piece.style.animationDuration = `${duration}s`;
+      piece.style.animationDelay = `${delay}s`;
+      piece.style.setProperty("--drift", `${drift}px`);
+      frag.appendChild(piece);
     }
-    el.snowLayer.appendChild(frag);
+    el.confettiLayer.appendChild(frag);
   }
 
   function syncInfoSlotPlacement() {
     if (!el.infoSlotLeft || !el.infoSlotMobile) return;
     const isDesktop = window.innerWidth >= 960;
+    const teaserCard = document.querySelector(".witness-teaser-card");
     const dashedCard = document.querySelector(".info-dashed-card");
     const trustList = document.querySelector(".trust-list");
     if (!dashedCard || !trustList) return;
     const target = isDesktop ? el.infoSlotLeft : el.infoSlotMobile;
     if (dashedCard.parentElement !== target) {
+      if (teaserCard) target.appendChild(teaserCard);
       target.appendChild(dashedCard);
       target.appendChild(trustList);
     }
@@ -810,10 +879,11 @@
     setGreeting();
     renderCorridor();
     recalculateFromSend(true);
+    renderWitnesses();
     renderHelpCountries();
     renderHistory();
     syncInfoSlotPlacement();
-    initSnow();
+    initConfetti();
     bindEvents();
     window.addEventListener("resize", syncInfoSlotPlacement);
   }
